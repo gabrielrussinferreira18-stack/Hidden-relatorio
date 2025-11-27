@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Relatório de Performance - Hidden Sushi</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg-dark: #050608;
+      --bg-card: #0f1115;
+      --primary: #e63946;
+      --primary-soft: #f07167;
+      --accent: #f4a261;
+      --text-main: #f8f9fa;
+      --text-muted: #a0a3aa;
+      --border-soft: #1f2229;
+      --success: #2ecc71;
+      --danger: #e74c3c;
+      --shadow-soft: 0 18px 40px rgba(0,0,0,0.55);
+      --radius-lg: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #181b22 0, #020308 55%);
+      color: var(--text-main);
+      padding: 32px 12px;
+    }
+
+    .page-wrapper {
+      max-width: 1080px;
+      margin: 0 auto;
+      background: linear-gradient(145deg, #050608, #090b10);
+      border-radius: 28px;
+      padding: 32px 28px 40px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid #181b22;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-text h1 {
+      font-size: 20px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .meta {
+      text-align: right;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .meta strong {
+      color: var(--text-main);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(248,249,250,0.12);
+      font-size: 11px;
+      margin-top: 6px;
+    }
+
+    .tag-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffeaaa 0, #f4a261 40%, #e63946 100%);
+    }
+
+    .hero {
+      margin: 8px 0 26px;
+      padding: 22px 20px;
+      border-radius: 24px;
+      background: radial-gradient(circle at 0% 0%, rgba(230,57,70,0.25) 0, rgba(5,6,8,0.9) 45%, #050608 100%);
+      border: 1px solid rgba(230,57,70,0.35);
+      display: grid;
+      grid-template-columns: 2.2fr 1.4fr;
+      gap: 20px;
+    }
+
+    .hero-main h2 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .hero-main p {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 460px;
+      line-height: 1.5;
+    }
+
+    .hero-highlight {
+      margin-top: 14px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(244,162,97,0.4);
+      background: rgba(5,6,8,0.6);
+    }
+
+    .hero-metric {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .hero-metric-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+    }
+
+    .hero-metric-value {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .hero-metric-chip {
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(46,204,113,0.6);
+      background: rgba(46,204,113,0.12);
+    }
+
+    .section {
+      margin-bottom: 26px;
+      padding: 18px 18px 18px;
+      border-radius: var(--radius-lg);
+      background: radial-gradient(circle at 0 0, rgba(244,162,97,0.12) 0, rgba(5,6,8,0.95) 48%, #040507 100%);
+      border: 1px solid var(--border-soft);
+    }
+
+    .section.alt {
+      background: radial-gradient(circle at 100% 0, rgba(230,57,70,0.16) 0, rgba(7,8,12,0.95) 48%, #040507 100%);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .section-chip {
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(160,163,170,0.45);
+      color: var(--text-muted);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .metric-card {
+      padding: 12px 12px 11px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #07080c, #040406);
+      border: 1px solid rgba(70,72,82,0.7);
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .metric-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .pill-sm {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(244,162,97,0.4);
+      font-size: 10px;
+    }
+
+    .trend-up {
+      color: var(--success);
+    }
+
+    .trend-down {
+      color: var(--danger);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.4fr 1.3fr;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .list {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-top: 4px;
+    }
+
+    .list strong {
+      color: var(--text-main);
+    }
+
+    .bullet-list {
+      list-style: none;
+      margin-top: 6px;
+    }
+
+    .bullet-list li {
+      position: relative;
+      padding-left: 16px;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .bullet-list li::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffeaaa 0, #f4a261 40%, #e63946 100%);
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    /* GRÁFICO SIMPLES DE CRESCIMENTO */
+    .chart {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(160,163,170,0.35);
+    }
+
+    .chart-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
+      height: 120px;
+    }
+
+    .chart-bar {
+      flex: 1;
+      border-radius: 10px 10px 0 0;
+      background: linear-gradient(180deg, rgba(244,162,97,0.9), rgba(230,57,70,0.95));
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 4px;
+    }
+
+    .chart-bar-value {
+      font-size: 10px;
+      color: #fff;
+      opacity: 0.9;
+    }
+
+    .chart-labels {
+      display: flex;
+      gap: 18px;
+      margin-top: 6px;
+    }
+
+    .chart-label {
+      flex: 1;
+      font-size: 10px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    @media (max-width: 800px) {
+      .page-wrapper {
+        padding: 20px 16px 28px;
+        border-radius: 18px;
+      }
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .meta {
+        text-align: left;
+      }
+      .hero {
+        grid-template-columns: 1fr;
+      }
+      .hero-metric {
+        align-items: flex-start;
+      }
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+      .chart-bars, .chart-labels {
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+
+    <!-- CABEÇALHO -->
+    <header>
+      <div class="brand">
+        <img src="logo-hidden.png" alt="Logo Hidden Sushi" style="height: 58px; width: auto; border-radius: 8px; border: 1px solid #e63946;">
+        <div class="brand-text">
+          <h1>Hidden Sushi Orlando</h1>
+          <p>Relatório de Performance de Marketing Digital</p>
+        </div>
+      </div>
+
+      <div class="meta" style="text-align: right;">
+        <img src="logo-rise.png" alt="Logo Rise" style="height: 42px; width: auto; margin-bottom: 6px; opacity: 0.85;">
+        <div><strong>Período:</strong> Últimos 90 dias (Instagram + campanhas)</div>
+        <div><strong>Responsável:</strong> Agência Rise</div>
+        <div class="tag">
+          <span class="tag-dot"></span>
+          <span>Evolution & Growth Tracking</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-main">
+        <h2>Resumo Executivo</h2>
+        <p>
+          Nos últimos 90 dias, o Hidden Sushi consolidou sua presença como experiência
+          japonesa premium em Orlando. Foram <strong>574.900 visualizações de perfil</strong>,
+          <strong>126.700 pessoas alcançadas</strong> e cerca de <strong>8,3 mil interações</strong>
+          com conteúdos no Instagram. Além de volume, houve crescimento consistente:
+          visualizações (+78,7%), alcance (+55,3%) e interações (+133,6%).
+        </p>
+        <div class="hero-highlight">
+          <span class="pill">Objetivo: reservas constantes e salão cheio durante a semana</span>
+          <span class="pill">Foco: manter o rodízio com experiência de à la carte</span>
+        </div>
+      </div>
+
+      <div class="hero-metric">
+        <div class="hero-metric-label">Taxa média de conversão no TOCK</div>
+        <div class="hero-metric-value">10%</div>
+        <div class="hero-metric-chip">A cada ~300 acessos ao TOCK, ~10% reservam.</div>
+      </div>
+    </section>
+
+    <!-- RESULTADOS GERAIS -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Visão Geral de Resultados</div>
+          <div class="section-sub">Principais indicadores de presença digital e impacto no fluxo de clientes.</div>
+        </div>
+        <div class="section-chip">Crescimento forte e consistente</div>
+      </div>
+
+      <div class="grid-3">
+        <div class="metric-card">
+          <div class="metric-label">Visualizações de perfil</div>
+          <div class="metric-value">574.900</div>
+          <div class="metric-foot">
+            <span class="trend-up">+78,7%</span>
+            <span class="pill-sm">Alta descoberta orgânica</span>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">Pessoas alcançadas</div>
+          <div class="metric-value">126.700</div>
+          <div class="metric-foot">
+            <span class="trend-up">+55,3%</span>
+            <span class="pill-sm">Mais gente conhecendo o Hidden</span>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">Interações</div>
+          <div class="metric-value">8.300</div>
+          <div class="metric-foot">
+            <span class="trend-up">+133,6%</span>
+            <span class="pill-sm">Conteúdo desejado</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRÁFICO REPRESENTATIVO -->
+      <div class="chart">
+        <div class="chart-title">Crescimento percentual em 90 dias</div>
+        <div class="chart-bars">
+          <!-- Alturas proporcionais aproximadas ao crescimento: 78,7 / 55,3 / 133,6 -->
+          <div class="chart-bar" style="height: 70px;">
+            <span class="chart-bar-value">+78,7%</span>
+          </div>
+          <div class="chart-bar" style="height: 50px;">
+            <span class="chart-bar-value">+55,3%</span>
+          </div>
+          <div class="chart-bar" style="height: 110px;">
+            <span class="chart-bar-value">+133,6%</span>
+          </div>
+        </div>
+        <div class="chart-labels">
+          <div class="chart-label">Visualizações</div>
+          <div class="chart-label">Alcance</div>
+          <div class="chart-label">Interações</div>
+        </div>
+      </div>
+
+      <div class="list">
+        <strong>Impacto direto na operação:</strong>
+        <ul class="bullet-list">
+          <li>Constância de <strong>30 reservas/dia</strong> durante a maior parte da semana.</li>
+          <li>Segundas-feiras — antes dias fracos — agora com <strong>~50 clientes</strong> com boa frequência.</li>
+          <li>Aumento consistente de <strong>clientes recorrentes</strong> ao longo da semana.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CONTEÚDO & INSTAGRAM -->
+    <section class="section alt">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Instagram & Conteúdo</div>
+          <div class="section-sub">Linha criativa, destaque e aprendizados.</div>
+        </div>
+        <div class="section-chip">Experiência sensorial & CTA direto</div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="metric-card">
+            <div class="metric-label">Interações (Reels, posts e Stories)</div>
+            <div class="metric-value">8.300</div>
+            <div class="metric-foot">
+              <span class="trend-up">Engajamento consistente</span>
+              <span class="pill-sm">Foco em experiência</span>
+            </div>
+          </div>
+
+          <div class="list">
+            <strong>Conteúdos que mais performaram:</strong>
+            <ul class="bullet-list">
+              <li>Vídeos com o <strong>Júnior aparecendo comendo ou apresentando pratos</strong>.</li>
+              <li>Closes de comida com <strong>detalhes visuais fortes</strong>.</li>
+              <li>Vídeos com <strong>CTA direto</strong> pedindo para reservar.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div>
+          <div class="metric-card">
+            <div class="metric-label">Posicionamento fortalecendo</div>
+            <div class="metric-value">“Rodízio com cara de à la carte”</div>
+            <div class="metric-foot">
+              <span>Percepção premium</span>
+              <span class="pill-sm">Diferenciação clara</span>
+            </div>
+          </div>
+
+          <div class="list">
+            <strong>Insights:</strong>
+            <ul class="bullet-list">
+              <li>Falar diretamente com a câmera aumenta a <strong>intenção de reserva</strong>.</li>
+              <li>Reforçar a narrativa premium mantém o <strong>alto valor percebido</strong>.</li>
+              <li>Manter este padrão é essencial para não perder performance.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRÁFEGO PAGO -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Performance de Tráfego Pago</div>
+          <div class="section-sub">Estratégia, números e aprendizados.</div>
+        </div>
+        <div class="section-chip">Alta eficiência e baixo custo</div>
+      </div>
+
+      <div class="list">
+        <strong>Estrutura de campanhas:</strong>
+        <ul class="bullet-list">
+          <li>Reservas para americanos.</li>
+          <li>Reservas para brasileiros.</li>
+          <li>Tráfego de perfil (BR).</li>
+          <li>Tráfego de perfil (US).</li>
+          <li>Campanha de alcance (PT + EN).</li>
+        </ul>
+      </div>
+
+      <div class="grid-3">
+        <div class="metric-card">
+          <div class="metric-label">Alcance (01/08 a 27/09)</div>
+          <div class="metric-value">281.000</div>
+          <div class="metric-foot">
+            <span>716.307 visualizações</span>
+            <span class="pill-sm">Alcance amplo</span>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">Cliques no link</div>
+          <div class="metric-value">68.709</div>
+          <div class="metric-foot">
+            <span class="trend-up">CTR: 9,59%</span>
+            <span class="pill-sm">CPC médio: R$ 0,09</span>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">Visualizações do site</div>
+          <div class="metric-value">35.428</div>
+          <div class="metric-foot">
+            <span>Consideração alta</span>
+            <span class="pill-sm">Tráfego qualificado</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <div class="list">
+            <strong>Resultados diretos - CAMPANHA DE VENDAS E TRAFEGO AO PERFIL:</strong>
+            <ul class="bullet-list">
+              <li>49.257 cliques (americanos - 22.302 acessos).</li>
+              <li>1.748 cliques (brasileiros - 1.135 acessos).</li>
+              <li>3.388 visitas ao perfil (BR).</li>
+              <li>3.151 visitas ao perfil (US).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div>
+          <div class="list">
+            <strong>O que funcionou melhor:</strong>
+            <ul class="bullet-list">
+              <li>Júnior comendo/apresentando pratos = <strong>melhor performance</strong>.</li>
+              <li>Comidas detalhadas em close = <strong>mais cliques</strong>.</li>
+              <li>Chamadas diretas: “Clique e faça sua reserva”.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRÓXIMOS PASSOS -->
+    <section class="section alt">
+      <div class="section-header">
+        <div>
+          <div class="section-title">Próximos Passos</div>
+          <div class="section-sub">Recomendações para manter o crescimento.</div>
+        </div>
+        <div class="section-chip">Escalada sustentável</div>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <strong>Ações imediatas:</strong>
+          <ul class="bullet-list">
+            <li>Continuar os mesmos criativos de maior performance (Júnior, comida em destaque, CTA direto).</li>
+            <li>Produzir mais vídeos sensoriais com close-up de pratos.</li>
+            <li>Manter a narrativa premium (à la carte dentro do rodízio).</li>
+          </ul>
+        </div>
+
+        <div>
+          <strong>Ações de médio prazo:</strong>
+          <ul class="bullet-list">
+            <li>Criar campanhas focadas nas segundas-feiras para consolidar ainda mais o movimento.</li>
+            <li>Reforçar conteúdos que estimulem recorrência (clientes que voltam sempre).</li>
+            <li>Aprimorar tracking do TOCK para medir reservas do digital com mais precisão.</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="footer-note">
+        Relatório desenvolvido pela Agência Rise para o Hidden Sushi.
+      </p>
+    </section>
+
+  </div>
+</body>
+</html>
